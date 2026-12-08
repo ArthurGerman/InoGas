@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'mqtt' => [
+        'host' => env('MQTT_HOST', '127.0.0.1'),
+        'port' => (int) env('MQTT_PORT', 1883),
+        'username' => env('MQTT_USERNAME'),
+        'password' => env('MQTT_PASSWORD'),
+        'topic' => env('MQTT_TOPIC', 'inogas/sensores/esp32-sensor-1/leituras'),
+        'client_id' => env('MQTT_CLIENT_ID', 'inogas-laravel-consumer'),
+    ],
+
 ];
