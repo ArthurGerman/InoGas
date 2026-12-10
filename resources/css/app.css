@@ -1,58 +1,514 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-
-/*
- * Identidade visual do InoGas (tirada do Figma "Novo Visual InoGas").
- * Para mudar cores ou fonte do site inteiro, altere só este bloco.
- */
-@theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-
-    --color-canvas: #0a111c;     /* fundo da página */
-    --color-panel: #101a29;      /* cartões */
-    --color-panel-2: #152133;    /* cartões em destaque / campos */
-    --color-line: #1f2d42;       /* bordas */
-    --color-ink: #e8eef6;        /* texto principal */
-    --color-soft: #8b9bb0;       /* texto secundário */
-    --color-brand: #3ddbb5;      /* verde-água: identidade e ação principal */
-    --color-brand-ink: #062a22;  /* texto sobre o verde-água */
-    --color-attn: #f2b84b;       /* atenção (laranja) */
-    --color-risk: #f26b6b;       /* risco (vermelho) */
-    --color-info: #5ec8e8;       /* avisos informativos */
+:root,
+html[data-theme="light"] {
+    --bg-gradient: linear-gradient(110deg, #028E5A 25%, #7CFFCE 100%);
+    --sidebar-bg: rgba(214, 213, 213, 0.35);
+    --sidebar-card-bg: #EAEAEA;
+    --sidebar-btn-bg: #D6D5D5;
+    --sidebar-btn-hover: #c9c8c8;
+    --sidebar-text: #1E2421;
+    --sidebar-muted: #5A6560;
+    --btn-active-bg: rgba(94, 191, 44, 0.40);
+    --btn-active-border: #5EBF2C;
+    --btn-active-text: #142210;
+    --topbar-bg: #D6D5D5;
+    --box-outer-bg: #D6D5D5;
+    --box-inner-bg: #EAEAEA;
+    --box-nested-bg: #DFDFDF;
+    --border-subtle: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.16);
+    --text-primary: #18201C;
+    --text-secondary: #4B5550;
+    --input-bg: #F5F5F5;
+    --input-border: rgba(0, 0, 0, 0.18);
+    --accent-green: #5EBF2C;
+    --accent-green-dark: #3F8E18;
+    --status-ok-bg: rgba(94, 191, 44, 0.22);
+    --status-ok-text: #1F5C07;
+    --status-warn-bg: rgba(234, 179, 8, 0.22);
+    --status-warn-text: #784B00;
+    --status-danger-bg: rgba(239, 68, 68, 0.20);
+    --status-danger-text: #8B1515;
 }
 
-@layer base {
-    html {
-        color-scheme: dark;
+html[data-theme="dark"] {
+    --bg-gradient: linear-gradient(110deg, #7CFFCE 0%, #028E5A 52%);
+    --sidebar-bg: rgba(85, 85, 85, 0.55);
+    --sidebar-card-bg: #707070;
+    --sidebar-btn-bg: #555555;
+    --sidebar-btn-hover: #494949;
+    --sidebar-text: #F4F6F5;
+    --sidebar-muted: #D2D8D5;
+    --btn-active-bg: rgba(94, 191, 44, 0.40);
+    --btn-active-border: #5EBF2C;
+    --btn-active-text: #FFFFFF;
+    --topbar-bg: #555555;
+    --box-outer-bg: #555555;
+    --box-inner-bg: #707070;
+    --box-nested-bg: #626262;
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.20);
+    --text-primary: #F5F7F6;
+    --text-secondary: #D4DBD7;
+    --input-bg: #484848;
+    --input-border: rgba(255, 255, 255, 0.20);
+    --accent-green: #5EBF2C;
+    --accent-green-dark: #78DC43;
+    --status-ok-bg: rgba(94, 191, 44, 0.30);
+    --status-ok-text: #C7F9AD;
+    --status-warn-bg: rgba(250, 204, 21, 0.24);
+    --status-warn-text: #FDE68A;
+    --status-danger-bg: rgba(248, 113, 113, 0.26);
+    --status-danger-text: #FECACA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: color 0.2s ease;
+}
+
+/* Shell Principal com altura travada na janela (100vh) */
+.inogas-shell {
+    display: flex;
+    align-items: stretch;
+    gap: 28px;
+    max-width: 1920px;
+    height: 100vh;
+    overflow: hidden;
+    margin: 0 auto;
+    padding: 20px 28px;
+}
+
+/* Sidebar fixa e proporcional à altura da viewport (sem scroll interno no zoom) */
+.inogas-sidebar {
+    width: clamp(240px, 18vw, 310px);
+    min-width: clamp(240px, 18vw, 310px);
+    height: 100%;
+    background: var(--sidebar-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 22px;
+    padding: clamp(10px, 1.8vh, 18px) clamp(12px, 1.2vw, 20px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: background-color 0.25s ease;
+}
+
+.sidebar-logo-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.sidebar-logo-wrap img {
+    width: 100%;
+    max-width: 265px;
+    max-height: 92px;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.00);
+}
+
+.sidebar-group-card {
+    background: var(--sidebar-card-bg);
+    border-radius: 14px;
+    padding: clamp(8px, 1.2vh, 12px) clamp(10px, 1vw, 14px);
+    margin-bottom: clamp(6px, 1.1vh, 12px);
+    transition: background-color 0.25s ease;
+}
+
+.sidebar-group-title {
+    font-size: clamp(10px, 1.2vh, 11px);
+    font-weight: 600;
+    color: var(--sidebar-muted);
+    margin: 0 0 clamp(4px, 0.8vh, 8px) 6px;
+}
+
+.sidebar-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4px, 0.7vh, 7px);
+}
+
+.sidebar-nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: clamp(28px, 4.2vh, 38px);
+    padding: 0 10px;
+    border-radius: 10px;
+    background: var(--sidebar-btn-bg);
+    color: var(--sidebar-text);
+    font-size: clamp(11px, 1.5vh, 13.5px);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1.5px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.sidebar-nav-btn:hover {
+    background: var(--sidebar-btn-hover);
+}
+
+.sidebar-nav-btn.is-active {
+    background: var(--btn-active-bg);
+    border-color: var(--btn-active-border);
+    color: var(--btn-active-text);
+    font-weight: 600;
+}
+
+.sidebar-user-card {
+    background: var(--sidebar-card-bg);
+    border-radius: 14px;
+    padding: clamp(6px, 1vh, 10px) clamp(10px, 1vw, 14px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: clamp(6px, 1vh, 10px);
+    text-decoration: none;
+    color: var(--sidebar-text);
+    transition: background-color 0.25s ease;
+}
+
+.sidebar-user-avatar {
+    width: clamp(30px, 4.4vh, 42px);
+    height: clamp(30px, 4.4vh, 42px);
+    border-radius: 9999px;
+    background: var(--btn-active-bg);
+    border: 1.5px solid var(--btn-active-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(13px, 1.9vh, 18px);
+    font-weight: 700;
+    color: var(--btn-active-text);
+    flex-shrink: 0;
+}
+
+.sidebar-logout-btn {
+    width: 100%;
+    height: clamp(32px, 4.6vh, 44px);
+    border-radius: 12px;
+    background: var(--sidebar-card-bg);
+    color: var(--sidebar-text);
+    border: 2px solid transparent;
+    font-size: clamp(12px, 1.6vh, 15px);
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, background-color 0.2s ease;
+}
+
+.sidebar-logout-btn:hover {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+    color: #dc2626;
+}
+
+/* Área Central com scroll independente */
+.inogas-main {
+    flex: 1;
+    max-width: 1400px;
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Barra Superior */
+.inogas-topbar {
+    width: 100%;
+    max-width: 1400px;
+    min-height: 63px;
+    height: 63px;
+    flex-shrink: 0;
+    background: var(--topbar-bg);
+    border-radius: 16px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.25s ease;
+}
+
+.theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: var(--box-inner-bg);
+    border: 1.5px solid var(--border-strong);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.06);
+    border-color: var(--accent-green);
+}
+
+.inogas-outer-box {
+    width: 100%;
+    max-width: 1400px;
+    background: var(--box-outer-bg);
+    border-radius: 22px;
+    padding: 28px;
+    transition: background-color 0.25s ease;
+}
+
+.inogas-inner-box {
+    background: var(--box-inner-bg);
+    border-radius: 18px;
+    padding: 24px;
+    border: 1px solid var(--border-subtle);
+    transition: background-color 0.25s ease;
+}
+
+.mascot-greeting-card {
+    position: relative;
+    background: var(--box-inner-bg);
+    border-radius: 18px;
+    padding: 18px 135px 18px 22px;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+    border: 1px solid var(--border-subtle);
+}
+
+.mascot-greeting-img {
+    position: absolute;
+    right: -12px;
+    bottom: -8px;
+    width: 132px;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
+}
+
+.btn-inogas-primary {
+    background: var(--accent-green);
+    color: #0F1E09;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: filter 0.2s ease, transform 0.1s ease;
+}
+
+.btn-inogas-primary:hover {
+    filter: brightness(1.06);
+}
+
+.btn-inogas-secondary {
+    background: var(--box-outer-bg);
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.btn-inogas-secondary:hover {
+    border-color: var(--accent-green);
+}
+
+.btn-inogas-danger {
+    background: var(--status-danger-bg);
+    color: var(--status-danger-text);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    cursor: pointer;
+}
+
+.inogas-input,
+.inogas-select {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.inogas-input:focus,
+.inogas-select:focus {
+    border-color: var(--accent-green);
+}
+
+.inogas-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-ok {
+    background: var(--status-ok-bg);
+    color: var(--status-ok-text);
+}
+
+.badge-warn {
+    background: var(--status-warn-bg);
+    color: var(--status-warn-text);
+}
+
+.badge-danger {
+    background: var(--status-danger-bg);
+    color: var(--status-danger-text);
+}
+
+.badge-neutral {
+    background: var(--box-outer-bg);
+    color: var(--text-secondary);
+}
+
+/* Responsividade apenas para telas mobile (< 640px) */
+@media (max-width: 640px) {
+    .inogas-shell {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+        padding: 16px;
+        gap: 16px;
     }
 
-    body {
-        background-color: var(--color-canvas);
-        color: var(--color-ink);
+    .inogas-sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
     }
 
-    :focus-visible {
-        outline: 2px solid var(--color-brand);
-        outline-offset: 2px;
+    .inogas-main {
+        height: auto;
+        overflow-y: visible;
+        padding-right: 0;
+    }
+
+    .inogas-topbar {
+        height: auto;
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
     }
 }
 
-/* Perfil Morador: esconde o que é só do Responsável (veja resources/js/app.js) */
-html[data-perfil='morador'] [data-so='responsavel'] {
-    display: none !important;
-}
+/* Compatibilidade dos modais <dialog> do app.js com o novo tema */
+.bg-panel { background-color: var(--box-inner-bg) !important; }
+.bg-canvas { background-color: var(--input-bg) !important; }
+.text-ink { color: var(--text-primary) !important; }
+.text-soft { color: var(--text-secondary) !important; }
+.border-line { border-color: var(--border-strong) !important; }
+.bg-brand { background-color: var(--accent-green) !important; }
+.text-brand-ink { color: #0F1E09 !important; }
+.bg-risk { background-color: #DC2626 !important; }
 
-html[data-perfil='responsavel'] [data-so='morador'] {
-    display: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+/* Animações do novo Botijão de Gás (v0 GasSafe) */
+@keyframes gas-puff {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.35);
     }
+    18% {
+        opacity: var(--puff-opacity, 0.6);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--dx), var(--dy), 0) scale(var(--s));
+    }
+}
+
+@keyframes gas-alert-pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+}
+
+@keyframes gas-base-glow {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 1; }
+}
+
+@keyframes gas-offline-pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.98); }
+    50% { opacity: 0.9; transform: scale(1.02); }
+}
+
+.gas-puff {
+    position: absolute;
+    border-radius: 9999px;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: gas-puff var(--dur) ease-out var(--delay) infinite;
+}
+
+.gas-alert-pulse {
+    animation: gas-alert-pulse 1.4s ease-in-out infinite;
+}
+
+.gas-base-glow {
+    animation: gas-base-glow 4s ease-in-out infinite;
+}
+
+.gas-offline-pulse {
+    animation: gas-offline-pulse 2.2s ease-in-out infinite;
+}
+
+.cylinder-offline-svg {
+    filter: saturate(0) opacity(0.72);
+    transition: filter 0.4s ease;
 }

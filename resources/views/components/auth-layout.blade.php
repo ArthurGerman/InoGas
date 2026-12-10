@@ -1,58 +1,58 @@
-{{-- Moldura das telas de entrada (login e cadastro). --}}
-@props(['titulo' => 'Entrar'])
+@props(['titulo' => 'Acesso'])
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $titulo }} | InoGas</title>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <meta name="theme-color" content="#0a111c">
+    <title>InoGas - {{ $titulo }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/inogas-favicon.png') }}">
+    <script>
+        (function() {
+            const t = localStorage.getItem('inogas-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="antialiased">
-<div class="grid min-h-screen lg:grid-cols-2">
+<body class="flex items-center justify-center p-6">
+    <div class="fixed top-6 right-6 z-20">
+        <button type="button"
+                onclick="toggleInoGasTheme()"
+                class="theme-toggle-btn shadow-md"
+                title="Alternar tema claro/escuro"
+                aria-label="Alternar tema claro/escuro">
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+        </button>
+    </div>
 
-    <!-- Apresentação -->
-    <aside class="hidden flex-col justify-between border-r border-line bg-panel/60 p-12 lg:flex">
-        <div class="flex items-center gap-3">
-            <span class="grid size-10 place-items-center rounded-lg bg-brand/15 text-brand">
-                <x-icone nome="chama" />
-            </span>
-            <span class="text-xl font-semibold">InoGas</span>
-        </div>
-
-        <div class="max-w-md">
-            <p class="text-sm font-medium text-brand">Monitoramento residencial</p>
-            <h1 class="mt-4 text-4xl leading-tight font-semibold text-balance">
-                Mais clareza sobre as leituras da sua residência.
-            </h1>
-            <p class="mt-4 text-soft">
-                Acompanhe o sensor, consulte o histórico e mantenha cada leitura no contexto certo.
-            </p>
-        </div>
-
-        <p class="max-w-md text-xs text-soft">{{ config('inogas.aviso_rodape') }}</p>
-    </aside>
-
-    <!-- Formulário -->
-    <main class="flex items-center justify-center px-6 py-12">
-        <div class="w-full max-w-sm">
-            <div class="mb-8 flex items-center gap-3 lg:hidden">
-                <span class="grid size-9 place-items-center rounded-lg bg-brand/15 text-brand">
-                    <x-icone nome="chama" class="size-5" />
-                </span>
-                <span class="text-lg font-semibold">InoGas</span>
+    <div class="w-full max-w-4xl inogas-outer-box shadow-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            {{-- Coluna Identidade + Mascote --}}
+            <div class="inogas-inner-box flex flex-col items-center text-center justify-between h-full py-8">
+                <div class="flex flex-row items-center justify-center gap-4 my-auto w-full">
+                    <img src="{{ asset('images/inogas-logo.png') }}" alt="InoGas" class="w-40 sm:w-44 h-auto object-contain">
+                    <img src="{{ asset('images/inogas-mascote.png') }}" alt="Mascote InoGas" class="w-32 sm:w-36 h-auto object-contain drop-shadow-lg">
+                </div>
+                <div class="mt-6">
+                    <h2 class="text-lg font-bold">Monitoramento residencial de gás</h2>
+                    <p class="text-xs opacity-80 mt-1">
+                        Acompanhe o sensor em tempo real, consulte o histórico e receba alertas imediatos.
+                    </p>
+                </div>
             </div>
 
-            {{ $slot }}
-
-            <p class="mt-10 text-xs text-soft lg:hidden">{{ config('inogas.aviso_rodape') }}</p>
+            {{-- Coluna Formulário --}}
+            <div class="inogas-inner-box py-8">
+                {{ $slot }}
+            </div>
         </div>
-    </main>
-</div>
+    </div>
 </body>
 </html>

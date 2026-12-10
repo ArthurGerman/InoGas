@@ -1,34 +1,37 @@
 <x-auth-layout titulo="Entrar">
-    <p class="text-sm font-medium text-brand">Acesso ao InoGas</p>
-    <h2 class="mt-2 text-3xl font-semibold">Entre para acompanhar</h2>
-    <p class="mt-2 text-sm text-soft">Use seu e-mail e sua senha para acessar o monitoramento.</p>
+    <p class="text-xs font-semibold uppercase tracking-wider text-[#5EBF2C] mb-1">Acesso ao InoGas</p>
+    <h1 class="text-2xl font-bold mb-1">Entre para acompanhar</h1>
+    <p class="text-sm opacity-80 mb-6">Use seu e-mail e sua senha para acessar o monitoramento.</p>
 
-    @if (session('erro'))
-        <div role="alert" class="mt-6 rounded-lg border border-risk/50 bg-risk/10 px-3.5 py-2.5 text-sm text-risk">
-            {{ session('erro') }}
+    @if($errors->any())
+        <div class="rounded-xl p-3 mb-4 text-xs bg-red-500/20 border border-red-500/40">
+            @foreach($errors->all() as $erro)
+                <p>{{ $erro }}</p>
+            @endforeach
         </div>
     @endif
 
-    @if (session('sucesso'))
-        <div role="status" class="mt-6 rounded-lg border border-brand/50 bg-brand/10 px-3.5 py-2.5 text-sm text-brand">
-            {{ session('sucesso') }}
-        </div>
-    @endif
-
-    <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
+    <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
+        <div>
+            <label class="block text-xs font-semibold mb-1.5" for="email">E-mail</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus class="inogas-input" placeholder="seu@email.com">
+        </div>
 
-        <x-campo nome="email" rotulo="E-mail" tipo="email" placeholder="seuemail@exemplo.com" autocomplete="email" />
-        <x-campo nome="password" rotulo="Senha" tipo="password" placeholder="Digite sua senha" autocomplete="current-password" />
+        <div>
+            <label class="block text-xs font-semibold mb-1.5" for="password">Senha</label>
+            <input id="password" type="password" name="password" required class="inogas-input" placeholder="••••••••">
+        </div>
 
-        <button type="submit"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand/90">
-            Entrar <x-icone nome="seta" class="size-4" />
+        <button type="submit" class="btn-inogas-primary w-full h-11 text-base mt-2">
+            Entrar →
         </button>
     </form>
 
-    <p class="mt-8 text-sm text-soft">
-        Ainda não tem conta?
-        <a href="{{ route('cadastro') }}" class="font-medium text-brand hover:underline">Criar conta</a>
-    </p>
+    @if(Route::has('cadastro'))
+        <p class="text-xs text-center mt-6 opacity-80">
+            Ainda não tem conta?
+            <a href="{{ route('cadastro') }}" class="font-bold underline">Criar conta</a>
+        </p>
+    @endif
 </x-auth-layout>

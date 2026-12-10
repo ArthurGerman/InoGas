@@ -1,13 +1,13 @@
-{{-- Cartão padrão. Uso: <x-cartao rotulo="Leitura do sensor" titulo="Como está agora"> ... </x-cartao> --}}
-@props(['rotulo' => null, 'titulo' => null])
-<section {{ $attributes->merge(['class' => 'rounded-xl border border-line bg-panel p-5']) }}>
-    @if ($rotulo)
-        <p class="text-xs font-medium tracking-wide text-soft uppercase">{{ $rotulo }}</p>
+@props(['titulo' => null, 'subtitulo' => null, 'tag' => null])
+<div {{ $attributes->merge(['class' => 'inogas-inner-box']) }}>
+    @if($tag)
+        <p class="text-[11px] font-bold uppercase tracking-wider opacity-70 mb-1">{{ $tag }}</p>
     @endif
-    @if ($titulo)
-        <h2 class="{{ $rotulo ? 'mt-2' : '' }} text-lg font-semibold text-ink">{{ $titulo }}</h2>
+    @if($titulo)
+        <h2 class="text-lg font-bold mb-1">{{ $titulo }}</h2>
     @endif
-    <div class="{{ $rotulo || $titulo ? 'mt-4' : '' }}">
-        {{ $slot }}
-    </div>
-</section>
+    @if($subtitulo)
+        <p class="text-sm opacity-80 mb-4">{{ $subtitulo }}</p>
+    @endif
+    {{ $slot }}
+</div>

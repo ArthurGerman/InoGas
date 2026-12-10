@@ -1,27 +1,45 @@
-<x-auth-layout titulo="Criar conta de responsável">
-    <p class="text-sm font-medium text-brand">Novo por aqui</p>
-    <h2 class="mt-2 text-3xl font-semibold">Crie sua conta de responsável</h2>
-    <p class="mt-2 text-sm text-soft">Preencha os dados para acompanhar o monitoramento.</p>
-    <p class="mt-3 rounded-lg border border-line bg-panel px-3.5 py-2.5 text-xs text-soft">
-        Contas de morador são criadas pelo responsável, na área Moradores.
-    </p>
+<x-auth-layout titulo="Criar conta">
+    <p class="text-xs font-semibold uppercase tracking-wider text-[#5EBF2C] mb-1">Novo cadastro</p>
+    <h1 class="text-2xl font-bold mb-1">Crie sua conta InoGas</h1>
+    <p class="text-sm opacity-80 mb-5">Cadastre-se como responsável para configurar sensores.</p>
 
-    <form method="POST" action="{{ route('cadastro') }}" class="mt-8 space-y-5">
+    @if($errors->any())
+        <div class="rounded-xl p-3 mb-4 text-xs bg-red-500/20 border border-red-500/40">
+            @foreach($errors->all() as $erro)
+                <p>{{ $erro }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('cadastro') }}" class="space-y-3">
         @csrf
+        <div>
+            <label class="block text-xs font-semibold mb-1" for="name">Nome completo</label>
+            <input id="name" type="text" name="name" value="{{ old('name') }}" required class="inogas-input" placeholder="Gabriel Luna">
+        </div>
 
-        <x-campo nome="name" rotulo="Nome" placeholder="Como você quer ser chamado" autocomplete="name" />
-        <x-campo nome="email" rotulo="E-mail" tipo="email" placeholder="seuemail@exemplo.com" autocomplete="email" />
-        <x-campo nome="password" rotulo="Senha" tipo="password" placeholder="Crie uma senha" autocomplete="new-password" />
-        <x-campo nome="password_confirmation" rotulo="Confirmar senha" tipo="password" placeholder="Repita a senha" autocomplete="new-password" />
+        <div>
+            <label class="block text-xs font-semibold mb-1" for="email">E-mail</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required class="inogas-input" placeholder="gabriel@inogas.com">
+        </div>
 
-        <button type="submit"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand/90">
-            Criar conta
+        <div>
+            <label class="block text-xs font-semibold mb-1" for="password">Senha</label>
+            <input id="password" type="password" name="password" required class="inogas-input" placeholder="Mínimo 6 caracteres">
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold mb-1" for="password_confirmation">Confirmar senha</label>
+            <input id="password_confirmation" type="password" name="password_confirmation" required class="inogas-input" placeholder="Repita a senha">
+        </div>
+
+        <button type="submit" class="btn-inogas-primary w-full h-11 text-base mt-2">
+            Cadastrar →
         </button>
     </form>
 
-    <p class="mt-8 text-sm text-soft">
-        Já tem uma conta?
-        <a href="{{ route('login') }}" class="font-medium text-brand hover:underline">Entrar</a>
+    <p class="text-xs text-center mt-5 opacity-80">
+        Já possui conta?
+        <a href="{{ route('login') }}" class="font-bold underline">Entrar</a>
     </p>
 </x-auth-layout>
