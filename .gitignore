@@ -21,8 +21,6 @@
 /storage/*.key
 /storage/pail
 /vendor
-/mqtt/config/passwords
-/mqtt/config/acl
 secrets.h
 _ide_helper.php
 Homestead.json
