@@ -1,35 +1,172 @@
+# InoGas
 
-# Inogas
+Sistema distribuído de monitoramento e alerta de vazamento de gás GLP para residências: um sensor MQ-2 ligado a uma ESP32 envia as leituras por MQTT a uma aplicação web (Laravel e MySQL) que roda em containers e mostra o painel em tempo real, para moradores e responsáveis, registrando cada alerta.
 
-## Sobre o projeto
+## Arquitetura
 
-## Comandos para rodar o projeto
+Containers, rede interna, portas publicadas, volumes e o sentido das chamadas:
+
+![Diagrama da infraestrutura](docs/arquitetura.png)
+
+Computador, roteador e placa (ESP32) na rede física:
+
+![Diagrama da rede](docs/rede.png)
+
+| Serviço | Imagem | Função | Instâncias |
+|---|---|---|---|
+| `front` | `nginx:1.27-alpine` | Porta de entrada (`8080`) e balanceador entre as réplicas do `back` | 1 |
+| `back` | `inogas-app` (PHP 8.3 + Apache + Laravel) | Aplicação web e API, sem estado local | 2 |
+| `db` | `mysql:8.4` | Dados, sessões e cache (volume `dbdata`) | 1 |
+| `migrate` | `inogas-app` | Cria as tabelas (`migrate --force`) e termina | 1, roda uma vez |
+| `mosquitto` | `eclipse-mosquitto:2` | Broker MQTT (porta `1883`), com usuários e ACL | 1 |
+| `mqtt-consumer` | `inogas-app` | Assina o tópico MQTT e envia cada leitura ao Laravel pelo `front` | 1 |
+
+Ordem de subida (healthchecks): `db` → `migrate` → `back` (2 réplicas) → `front` → `mqtt-consumer`.
+
+O caminho de uma leitura: ESP32 → Mosquitto → `mqtt-consumer` → `front` → uma réplica do `back` → MySQL → navegador (o painel consulta `/api/leitura-atual` a cada 1 segundo).
+
+## Hardware: esquema elétrico e protótipo
+
+O circuito do sensor foi desenhado e simulado no Wokwi: https://wokwi.com/projects/474374412949072897
+
+![Esquema elétrico](docs/esquema-eletrico-esp32.png)
+
+| Componente | Ligação | Função |
+|---|---|---|
+| Módulo MQ-2 | `AOUT` → GPIO 32, `VCC` → 5 V, `GND` → GND | Leitura analógica do gás (o GPIO 32 pertence ao ADC1, que continua disponível com o Wi-Fi ligado) |
+| LED verde | GPIO 25 → resistor → LED → GND | Nível baixo (leitura abaixo de 200) |
+| LED amarelo | GPIO 26 → resistor → LED → GND | Atenção (200 a 499) |
+| LED vermelho | GPIO 27 → resistor → LED → GND | Perigo (500 ou mais) |
+| Buzzer | GPIO 4 → buzzer → GND | Tom de 1 kHz (atenção) ou 2 kHz (perigo), por PWM |
+| LCD I2C 16x2 | `SDA` → GPIO 21, `SCL` → GPIO 22, `VCC` → 5 V, `GND` → GND | Consta no esquema, mas o código dele está comentado no firmware atual |
+
+Os limites de 200 e 500 estão no firmware, e por isso o alarme local (LEDs e buzzer) funciona mesmo sem Wi-Fi, broker ou servidor.
+
+No protótipo montado em placa perfurada, o LCD não foi instalado, e a placa é alimentada por um suporte de baterias ligado a um módulo conversor de tensão DC-DC com ajuste (sem cabo USB):
+
+![Protótipo completo](docs/projeto-pronto-1.jpeg)
+
+![Detalhe da placa em funcionamento, com o LED verde aceso](docs/projeto-pronto-2.jpeg)
+
+
+## Requisitos
+
+- Docker Engine com Docker Compose v2 (`docker compose version`).
+- Portas `8080` e `1883` livres no computador.
+- Para a placa: Arduino IDE com a biblioteca PubSubClient (Nick O'Leary).
+
+## Como executar
+
+1. Crie o arquivo de configuração:
+   ```bash
+   cp .env.example .env
+   sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+   ```
+   Abra o `.env` e troque as senhas `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `MQTT_PASSWORD` e `MQTT_SENSOR_PASSWORD`.
+2. Suba tudo com um comando (a primeira vez baixa imagens e compila os assets, e demora alguns minutos):
+   ```bash
+   docker compose up --build
+   ```
+3. Acesse http://localhost:8080 e crie a conta de responsável pela tela de cadastro.
+4. Confira os containers:
+   ```bash
+   docker compose ps
+   ```
+   Esperado: `db`, `front` e as duas réplicas de `back` como `healthy`; `mosquitto` e `mqtt-consumer` em `Up`; `migrate` encerrado com sucesso (`Exited (0)`).
+
+### Testar sem a ESP32
 
 ```bash
-# Inicialização do container onde está o Mosquitto
-docker start "nome/id do container"
+docker compose exec mosquitto mosquitto_pub -h localhost \
+  -u esp32-sensor-1 -P SENHA_DO_SENSOR \
+  -t inogas/sensores/esp32-sensor-1/leituras \
+  -m '{"valor":350,"status":"Medio"}'
 
-# Inicializa o serviço mqqt do laravel
-php artisan mqtt:consumir
+curl http://localhost:8080/api/leitura-atual
+```
+A resposta deve trazer o valor 350, e o painel passa a mostrar a leitura. Valores acima de 200 abrem um alerta, e voltar a 200 ou menos o encerra.
 
-# Inicia a aplicação
-composer run dev (em outro prompt)
+### Conectar a ESP32
+
+1. Na pasta `inogas/`, copie `secrets.example.h` para `secrets.h` e preencha o Wi-Fi, o IP do computador (`hostname -I` no Linux, `ipconfig` no Windows) e a senha do usuário `esp32-sensor-1` (a mesma de `MQTT_SENSOR_PASSWORD`).
+2. Abra `inogas/inogas.ino` na Arduino IDE, grave na placa e abra o Monitor Serial a 115200. Deve aparecer "conectado" ao broker e "Publicacao MQTT: ok".
+3. O computador precisa ter IP fixo (ou reserva DHCP no roteador), porque o IP vai no código da placa.
+
+### Parar
+
+```bash
+docker compose down        # para e remove os containers; os dados continuam nos volumes
+docker compose down -v     # também apaga os volumes (apaga o banco!)
 ```
 
-## Dependências necessárias
+## Como provocar as falhas
 
-- pnpm
-- php-mqtt/client
-- mosquito-clients
-
-### Comandos de instalação das dependências
+Os nomes abaixo assumem a pasta do projeto chamada `inogas`. Confira os nomes reais com `docker compose ps`.
 
 ```bash
-# Instala o pnpm globalmente via npm
-npm install -g pnpm
+docker compose ps                                  # estado de todos os containers
+docker compose logs -f back                        # requisições chegando nas duas réplicas
+while true; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/up; sleep 0.5; done
+```
 
-# Instala a biblioteca do composer para cliente mqtt
-composer require php-mqtt/client
+```bash
+# 1) Uma réplica do back: mata o processo; o Docker reinicia sozinho
+sudo kill -9 $(docker inspect -f '{{.State.Pid}}' inogas-back-1)
+docker compose ps back
 
-# Instala o cliente mosquitto
-sudo apt install mosquitto-clients
+# 2) Todas as réplicas do back
+docker compose stop back        # restaurar: docker compose start back
+
+# 3) Frontend (Nginx)
+docker compose stop front       # restaurar: docker compose start front
+
+# 4) Banco
+docker compose stop db          # restaurar: docker compose start db
+
+# 5) Broker MQTT
+docker compose stop mosquitto   # restaurar: docker compose start mosquitto
+
+# 6) Consumidor MQTT: mata o processo; o Docker reinicia sozinho
+sudo kill -9 $(docker inspect -f '{{.State.Pid}}' inogas-mqtt-consumer-1)
+```
+
+Observação: um container parado com `docker stop` ou `docker compose stop` não é reiniciado pela política `restart: unless-stopped`, e só volta com `start`. Para simular uma queda de verdade e ver o reinício automático, use o `kill -9` no processo, como nos itens 1 e 6.
+
+## Tabela de falhas
+
+| Componente que cai | O usuário percebe? | Como o sistema reage | Dados perdidos | Como demonstramos |
+|---|---|---|---|---|
+| Uma réplica do `back` | Não. O painel segue recebendo dados. | O Nginx envia as requisições para a outra réplica. O Docker reinicia a que caiu, e ela volta `healthy` em segundos. | Nenhum (o estado fica no MySQL). No máximo uma requisição em andamento naquele instante pode falhar. | `kill -9` no processo de uma réplica, com o painel aberto |
+| Todas as réplicas do `back` | Sim. Aparece a página "Sistema temporariamente indisponível". | O `front` continua no ar e responde com a página amigável. As réplicas só voltam com `start` (parada manual). | Nenhum dado gravado. As leituras que chegam nesse intervalo são rejeitadas (502) e perdidas. | `docker compose stop back` e depois `start back` |
+| `front` (Nginx) | Sim. O site sai do ar (conexão recusada em `localhost:8080`). | Ponto único de falha, declarado como limitação. `back`, `db` e `mosquitto` seguem saudáveis, e o alarme local da ESP32 continua. | Nenhum dado gravado. As leituras do intervalo são perdidas, porque o consumer entra pelo Nginx. | `docker compose stop front` e depois `start front` |
+| `db` (MySQL) | Sim. O painel mostra "500 Server Error". | `back` e `front` seguem `healthy` (o `/up` não consulta o banco), mas toda página falha, porque sessão e cache também estão no MySQL. Ao religar, o PHP reconecta a cada requisição. | Nenhum dado já gravado (volume `dbdata`). As leituras do intervalo são perdidas. | `docker compose stop db`, religar e mostrar o histórico intacto |
+| `mosquitto` | Parcialmente. O site segue no ar e o painel mostra "Sem sinal". | O `mqtt-consumer` tenta reconectar a cada 5 s. A ESP32 também reconecta e mantém o alarme local (LEDs e buzzer). | As leituras do intervalo (QoS 0, sem fila). O histórico anterior fica intacto. | `docker compose stop mosquitto` e depois `start mosquitto` |
+| `mqtt-consumer` | Praticamente não. O painel segue recebendo dados. | O Docker reinicia o container, e ele assina o tópico de novo. | Só as leituras dos poucos segundos de reinício. | `kill -9` no processo do consumer |
+
+Pontos únicos de falha que restam: `front`, `db`, `mosquitto` e `mqtt-consumer`. As limitações completas estão no relatório.
+
+### Evidências
+
+Capturas de tela de cada teste, em `docs/evidencias/`:
+
+- Estado inicial: [`docker-compose-ps.png`](docs/evidencias/docker-compose-ps.png)
+- Uma réplica do `back`: [`falha-inogas-back-1.png`](docs/evidencias/falha-inogas-back-1.png) e [`falha-inogas-back-2.png`](docs/evidencias/falha-inogas-back-2.png)
+- Todas as réplicas: [`falha-inogas-back-1e2.png`](docs/evidencias/falha-inogas-back-1e2.png)
+- `front`: [`falha-inogas-front.png`](docs/evidencias/falha-inogas-front.png)
+- `db`: [`falha-inogas-db-1.png`](docs/evidencias/falha-inogas-db-1.png)
+- `mosquitto`: [`falha-inogas-mosquitto-1.png`](docs/evidencias/falha-inogas-mosquitto-1.png)
+- `mqtt-consumer`: [`falha-inogas-mqtt-1.png`](docs/evidencias/falha-inogas-mqtt-1.png)
+
+## Problemas comuns
+
+- **Erro de DNS ao baixar imagens** (`failed to resolve reference`): é a rede do computador, e não o projeto. Reinicie o resolvedor de DNS ou use outro DNS e rode `docker compose up --build` de novo.
+- **`env file .env not found`**: falta o passo 1 de "Como executar".
+- **Porta 1883 ou 8080 em uso**: pare o Mosquitto ou o servidor local que estiver usando a porta.
+- **Página sem estilo ou com links sem a porta**: confirme que está acessando por `http://localhost:8080`.
+
+## Equipe
+
+- Arthur Germano - Infraestrutura e Eletrônica (Atuação na infraestrutura do projeto, desde arquitetura até a implementação final, além do desenvolvimento e a prototipação da placa controladora.) 
+- Elder Macena - Desenvolvimento Backend e Frontend (Atuação tanto no backend quanto no frontend do projeto, realizado projeções, implementações, testes e correções de falhas lógicas.)
+- Gabriel Luna - Design e Frontend (Atuação tanto no design quanto no frontend do projeto, realizado projeções, implementações, testes e correções de falhas lógicas.)
+- Lucas Bezerra - Frontend e prototipação da case (Atuação no frontend do projeto, realizando implementações, testes e correções de falhas lógicas, além do desenvolvimento da caixa que guarda a placa no Tinkercad.)
