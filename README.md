@@ -72,7 +72,7 @@ A caixa que abriga a placa foi modelada no Tinkercad: https://www.tinkercad.com/
    Abra o `.env` e troque as senhas `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `MQTT_PASSWORD` e `MQTT_SENSOR_PASSWORD`.
 2. Suba tudo com um comando (a primeira vez baixa imagens e compila os assets, e demora alguns minutos):
    ```bash
-   docker compose up --build
+   docker compose up -d --build
    ```
 3. Acesse http://localhost:8080 e crie a conta de responsável pela tela de cadastro.
 4. Confira os containers:
