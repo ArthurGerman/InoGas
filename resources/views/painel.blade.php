@@ -47,7 +47,7 @@
                 </div>
 
                 @if (config('inogas.mostrar_pendencias'))
-                    <div class="hidden w-28 place-items-center rounded-xl border border-dashed border-line p-2 text-center text-xs text-soft sm:grid">
+                    <div data-demo-ocultar="painel-espaco-mascote" class="hidden w-28 place-items-center rounded-xl border border-dashed border-line p-2 text-center text-xs text-soft sm:grid">
                         Espaço do mascote
                     </div>
                 @endif
@@ -61,7 +61,7 @@
                         class="rounded-lg border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-brand/40 aria-pressed:border-brand/40 aria-pressed:bg-brand/10 aria-pressed:text-brand">
                     Ativar avisos sonoros
                 </button>
-                <p class="text-xs text-soft">
+                <p data-demo-ocultar="painel-explicacao-avisos-sonoros" class="text-xs text-soft">
                     O navegador só libera o som depois de um toque. Os avisos falados só tocam com o Painel aberto.
                 </p>
             </div>
@@ -136,9 +136,9 @@
         </x-cartao>
 
         <!-- Leitura e última atualização -->
-        <div class="grid gap-6 md:grid-cols-2">
+        <div class="grid gap-6 sm:grid-cols-2">
 
-            <x-cartao rotulo="Leitura do sensor" :titulo="config('inogas.unidade.rotulo') . (config('inogas.unidade.nota') ? ', ' . mb_strtolower(config('inogas.unidade.nota')) : '')">
+            <x-cartao data-demo-ocultar-titulo="painel-sinal-bruto" rotulo="Leitura do sensor" :titulo="config('inogas.unidade.rotulo') . (config('inogas.unidade.nota') ? ', ' . mb_strtolower(config('inogas.unidade.nota')) : '')">
                 <div class="flex items-center gap-6">
                     <div class="shrink-0 text-center">
                         <svg viewBox="0 0 100 150" class="h-36 w-auto" role="img" aria-label="Botijão de gás com nível relativo do sinal">
@@ -161,7 +161,7 @@
                         <p id="valor-legenda" class="mt-3 text-sm text-soft">Aguardando a primeira leitura.</p>
                     </div>
                 </div>
-                <p class="mt-5 border-t border-line pt-4 text-xs text-soft">
+                <p data-demo-ocultar="painel-descricao-desenho" class="mt-5 border-t border-line pt-4 text-xs text-soft">
                     O desenho mostra só o nível relativo do sinal do sensor. Ele não indica a quantidade de gás no ambiente.
                 </p>
             </x-cartao>
@@ -180,14 +180,14 @@
                     <div class="flex justify-between gap-4"><dt class="text-soft">Chegou há</dt><dd id="chegou-ha" class="font-medium">—</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-soft">Status enviado pelo sensor</dt><dd id="status-sensor" class="font-medium">—</dd></div>
                 </dl>
-                <p class="mt-5 border-t border-line pt-4 text-xs text-soft">
+                <p data-demo-ocultar="painel-aviso-sem-sinal" class="mt-5 border-t border-line pt-4 text-xs text-soft">
                     Se o sensor ficar {{ config('inogas.sem_sinal_apos_segundos') }} segundos sem enviar uma leitura nova, o painel passa a mostrar “Sem sinal”.
                 </p>
             </x-cartao>
         </div>
 
         <!-- Avisos -->
-        <div class="flex items-start gap-3 rounded-xl border border-info/40 bg-info/10 px-4 py-3">
+        <div data-demo-ocultar="painel-aviso-alertas-ajuste" class="flex items-start gap-3 rounded-xl border border-info/40 bg-info/10 px-4 py-3">
             <x-icone nome="info" class="mt-0.5 size-5 shrink-0 text-info" />
             <div class="text-sm">
                 <p class="font-medium text-info">Alertas ainda em ajuste</p>
@@ -492,10 +492,12 @@
             const mostrar = valor != null && estado !== 'aguardando';
             texto($('valor'), mostrar ? formatarValor(valor) : '—');
             $('valor').classList.toggle('opacity-50', estado === 'semsinal' || estado === 'erro');
+            const semSinal = estado === 'semsinal' || estado === 'erro';
             let legenda = 'Aguardando a primeira leitura.';
-            if (estado === 'semsinal' || estado === 'erro') legenda = 'Última leitura recebida. Pode estar desatualizada.';
-            else if (mostrar) legenda = CFG.unidade.nota ? CFG.unidade.rotulo + ' · ' + CFG.unidade.nota : CFG.unidade.rotulo;
-            texto($('valor-legenda'), legenda);
+            if (semSinal) legenda = 'Última leitura recebida. Pode estar desatualizada.';
+            else if (mostrar) legenda = CFG.unidade.nota ? 'Valor recebido do sensor' : CFG.unidade.rotulo;
+            const legendaElemento = $('valor-legenda');
+            texto(legendaElemento, legenda);
             botijao(mostrar ? valor : null, mostrar ? estado : 'aguardando');
 
             // Comunicação

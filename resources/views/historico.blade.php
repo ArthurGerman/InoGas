@@ -64,7 +64,7 @@
                             <th scope="col" class="px-5 py-3 font-medium">Início</th>
                             <th scope="col" class="px-5 py-3 font-medium">Duração</th>
                             <th scope="col" class="px-5 py-3 font-medium">Local</th>
-                            <th scope="col" class="px-5 py-3 font-medium">Pico{{ config('inogas.unidade.calibrado') ? '' : ' (sinal bruto)' }}</th>
+                            <th scope="col" class="px-5 py-3 font-medium">Pico<span data-demo-ocultar="historico-legenda-sinal-bruto">{{ config('inogas.unidade.calibrado') ? '' : ' (sinal bruto)' }}</span></th>
                             <th scope="col" class="px-5 py-3 font-medium">Nível</th>
                             <th scope="col" class="px-5 py-3 font-medium">Confirmações</th>
                             <th scope="col" class="px-5 py-3 font-medium">Silenciado</th>
@@ -111,7 +111,7 @@
         <x-cartao titulo="Alertas por período" data-so="responsavel">
             <div class="-mt-2 mb-4 flex flex-wrap items-center justify-between gap-3">
                 <p class="max-w-xl text-sm text-soft">
-                    Média das leituras do sensor em cada intervalo (o sistema guarda uma leitura por minuto, por {{ config('inogas.amostras.guardar_dias', 30) }} dias). O valor é o sinal bruto, sem calibração.
+                    Média das leituras do sensor em cada intervalo (o sistema guarda uma leitura por minuto, por {{ config('inogas.amostras.guardar_dias', 30) }} dias).<span data-demo-ocultar="historico-sinal-bruto"> O valor é o sinal bruto, sem calibração.</span>
                 </p>
 
                 <div class="inline-flex rounded-lg border border-line bg-canvas p-1 text-sm" role="group" aria-label="Período do gráfico">

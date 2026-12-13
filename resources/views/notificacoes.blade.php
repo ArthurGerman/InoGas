@@ -1,13 +1,13 @@
-<x-app-layout titulo="Alertas" ativo="alertas">
+<x-app-layout titulo="Notificações" ativo="notificacoes">
     @php $ehResponsavel = session('usuario_papel', 'responsavel') === 'responsavel'; @endphp
     <div class="space-y-6">
 
         <div>
-            <h1 class="text-3xl font-semibold">Alertas</h1>
-            <p class="mt-1 text-soft">Como o InoGas vai avisar quando a leitura passar do limite.</p>
+            <h1 class="text-3xl font-semibold">Notificações</h1>
+            <p class="mt-1 text-soft">Como o InoGas organiza os avisos quando a leitura passa do limite.</p>
         </div>
 
-        <x-pendente recurso="alertas">
+        <x-pendente recurso="notificacoes">
             Esta tela mostra exemplos de como os avisos vão funcionar. Nenhum aviso é enviado de verdade.
         </x-pendente>
 

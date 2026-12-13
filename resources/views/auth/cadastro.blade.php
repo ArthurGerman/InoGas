@@ -2,7 +2,7 @@
     <p class="text-sm font-medium text-brand">Novo por aqui</p>
     <h2 class="mt-2 text-3xl font-semibold">Crie sua conta de responsável</h2>
     <p class="mt-2 text-sm text-soft">Preencha os dados para acompanhar o monitoramento.</p>
-    <p class="mt-3 rounded-lg border border-line bg-panel px-3.5 py-2.5 text-xs text-soft">
+    <p data-demo-ocultar="cadastro-aviso-contas-moradores" class="mt-3 rounded-lg border border-line bg-panel px-3.5 py-2.5 text-xs text-soft">
         Contas de morador são criadas pelo responsável, na área Moradores.
     </p>
 
