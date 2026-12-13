@@ -48,6 +48,13 @@ No protótipo montado em placa perfurada, o LCD não foi instalado, e a placa é
 
 ![Detalhe da placa em funcionamento, com o LED verde aceso](docs/projeto-pronto-2.jpeg)
 
+### Case
+
+A caixa que abriga a placa foi modelada no Tinkercad: https://www.tinkercad.com/things/h3piTzd42j1-case-inogas-v2?sharecode=NTl5kC6c4qw-_Dc6cwxxzT23pjF_RWAE5YHnN3IUpZ0
+
+![Case fechada](docs/case-fechada.jpeg)
+
+![Case aberta, com a placa dentro](docs/case-aberta.jpeg)
 
 ## Requisitos
 
@@ -144,6 +151,17 @@ Observação: um container parado com `docker stop` ou `docker compose stop` nã
 | `mqtt-consumer` | Praticamente não. O painel segue recebendo dados. | O Docker reinicia o container, e ele assina o tópico de novo. | Só as leituras dos poucos segundos de reinício. | `kill -9` no processo do consumer |
 
 Pontos únicos de falha que restam: `front`, `db`, `mosquitto` e `mqtt-consumer`. As limitações completas estão no relatório.
+
+### Por que só uma instância de `front`, `db`, `mosquitto` e `mqtt-consumer`?
+
+| Serviço | Motivo |
+|---|---|
+| `front` | Tecnicamente seria fácil, porque ele não guarda estado. O problema é que ele é o único que publica a porta 8080 no computador, e duas instâncias não podem ocupar a mesma porta do host. Para ter duas, seria preciso colocar outra camada na frente delas (outro balanceador ou um IP flutuante), e essa camada viraria o novo ponto único de falha. Além disso, todos os containers rodam no mesmo computador, então se ele cair, as duas instâncias caem juntas. Neste projeto, a replicação do front custaria complexidade e traria pouco ganho. |
+| `db` | O banco guarda estado, e é aqui que a replicação deixa de ser "subir mais um". Dois MySQL não podem usar o mesmo volume, porque os dois escreveriam nos mesmos arquivos ao mesmo tempo e corromperiam os dados. A alternativa é a replicação do próprio MySQL: um servidor principal que recebe as gravações e cópias que o seguem. Isso exige configurar a sincronização, decidir qual assume se o principal cair e evitar que dois se achem o principal ao mesmo tempo. Já o back não tem esse problema, porque toda a memória dele está no banco. |
+| `mosquitto` | Tem estado (assinaturas e persistência), e a ESP32 conecta em um único endereço. O Mosquitto não tem cluster nativo, e trocar de broker é uma mudança grande. |
+| `mqtt-consumer` | No MQTT todo assinante recebe todas as mensagens: com duas instâncias, cada leitura seria enviada duas vezes ao Laravel. Com o mesmo `client_id`, o broker também derrubaria uma instância a cada conexão da outra. |
+
+O `back` é o único replicado porque não guarda estado: sessão, cache e dados ficam no MySQL, e qualquer réplica atende qualquer requisição.
 
 ### Evidências
 
