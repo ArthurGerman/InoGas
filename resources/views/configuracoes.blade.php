@@ -80,7 +80,7 @@
         @if ($ehResponsavel)
         <div data-so="responsavel" class="space-y-6">
 
-            <x-cartao rotulo="Avisos" titulo="Como o InoGas avisa">
+            <x-cartao data-demo-ocultar="configuracoes-card-avisos" rotulo="Avisos" titulo="Como o InoGas avisa">
                 <div class="space-y-6">
                     @if ($locaisAviso->isEmpty())
                         <p class="text-sm text-soft">

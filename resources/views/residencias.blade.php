@@ -50,7 +50,40 @@
         <p id="msg-pagina" role="status" hidden class="rounded-lg border border-brand/40 bg-brand/10 px-4 py-2.5 text-sm text-brand"></p>
 
         <!-- Locais -->
-        <x-cartao rotulo="Locais" titulo="Onde você monitora">
+        <x-cartao rotulo="Locais">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-lg font-semibold text-ink">Onde você monitora</h2>
+                <button id="btn-toggle-form-local" type="button" aria-controls="form-local" aria-expanded="false"
+                        class="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand/90">
+                    Adicionar local
+                </button>
+            </div>
+
+            <form id="form-local" hidden class="mb-6 grid gap-4 border-b border-line pb-6 md:grid-cols-3">
+                <div>
+                    <label for="local-nome" class="mb-1.5 block text-sm font-medium">Nome do local</label>
+                    <input id="local-nome" type="text" required autocomplete="off" placeholder="Ex.: Casa Aurora" class="{{ $classeCampo }}">
+                </div>
+                <div>
+                    <label for="local-tipo" class="mb-1.5 block text-sm font-medium">Tipo</label>
+                    <select id="local-tipo" class="{{ $classeCampo }}">
+                        @foreach (\App\Models\Local::TIPOS as $valor => $rotulo)
+                            <option value="{{ $valor }}">{{ $rotulo }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="local-pai" class="mb-1.5 block text-sm font-medium">Dentro de</label>
+                    <select id="local-pai" class="{{ $classeCampo }}"></select>
+                </div>
+                <div class="md:col-span-3">
+                    <button type="submit" class="rounded-lg border border-line px-4 py-2.5 text-sm font-medium transition-colors hover:border-brand/40">
+                        Salvar local
+                    </button>
+                    <p id="msg-local" role="status" hidden class="mt-3 text-sm"></p>
+                </div>
+            </form>
+
             @if (count($arvore) === 0)
                 <p class="text-sm text-soft">
                     Você ainda não cadastrou nenhum local. Comece criando a sua residência ou o seu prédio.
@@ -78,42 +111,54 @@
                     @endforeach
                 </ul>
             @endif
-
-            <form id="form-local" class="mt-6 grid gap-4 border-t border-line pt-6 md:grid-cols-3">
-                <div>
-                    <label for="local-nome" class="mb-1.5 block text-sm font-medium">Nome do local</label>
-                    <input id="local-nome" type="text" required autocomplete="off" placeholder="Ex.: Casa Aurora" class="{{ $classeCampo }}">
-                </div>
-                <div>
-                    <label for="local-tipo" class="mb-1.5 block text-sm font-medium">Tipo</label>
-                    <select id="local-tipo" class="{{ $classeCampo }}">
-                        @foreach (\App\Models\Local::TIPOS as $valor => $rotulo)
-                            <option value="{{ $valor }}">{{ $rotulo }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="local-pai" class="mb-1.5 block text-sm font-medium">Dentro de</label>
-                    <select id="local-pai" class="{{ $classeCampo }}"></select>
-                </div>
-                <div class="md:col-span-3">
-                    <button type="submit" class="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand/90">
-                        Adicionar local
-                    </button>
-                    <p id="msg-local" role="status" hidden class="mt-3 text-sm"></p>
-                </div>
-            </form>
         </x-cartao>
 
         <!-- Sensores -->
-        <x-cartao rotulo="Sensores" titulo="Seus sensores">
+        <x-cartao rotulo="Sensores">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-lg font-semibold text-ink">Seus sensores</h2>
+                @if (count($arvore) > 0)
+                    <button id="btn-toggle-form-sensor" type="button" aria-controls="form-sensor" aria-expanded="false"
+                            class="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand/90">
+                        Adicionar sensor
+                    </button>
+                @endif
+            </div>
+
+            @if (count($arvore) > 0)
+                <form id="form-sensor" hidden class="mb-6 grid gap-4 border-b border-line pb-6 md:grid-cols-3">
+                    <div>
+                        <label for="sensor-nome" class="mb-1.5 block text-sm font-medium">Nome do sensor</label>
+                        <input id="sensor-nome" type="text" required autocomplete="off" placeholder="Ex.: Sensor da cozinha" class="{{ $classeCampo }}">
+                    </div>
+                    <div>
+                        <label for="sensor-local" class="mb-1.5 block text-sm font-medium">Local</label>
+                        <select id="sensor-local" class="{{ $classeCampo }}">
+                            @foreach ($infoLocais as $info)
+                                <option value="{{ $info['id'] }}">{{ $info['caminho'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="sensor-calibracao" class="mb-1.5 block text-sm font-medium">Última calibração (opcional)</label>
+                        <input id="sensor-calibracao" type="date" max="{{ now()->format('Y-m-d') }}" class="{{ $classeCampo }}">
+                    </div>
+                    <div class="md:col-span-3">
+                        <button type="submit" class="rounded-lg border border-line px-4 py-2.5 text-sm font-medium transition-colors hover:border-brand/40">
+                            Cadastrar sensor
+                        </button>
+                        <p id="msg-sensor" role="status" hidden class="mt-3 text-sm"></p>
+                    </div>
+                </form>
+            @endif
+
             @if ($sensores->isEmpty())
                 <p class="text-sm text-soft">
                     Nenhum sensor cadastrado.
                     @if (count($arvore) === 0)
                         Crie um local primeiro, e depois cadastre o sensor nele.
                     @else
-                        Cadastre o sensor em um dos seus locais, no formulário abaixo.
+                        Use o botão “Adicionar sensor” para cadastrar um sensor em um dos seus locais.
                     @endif
                 </p>
             @else
@@ -185,41 +230,14 @@
                 </div>
             @endif
 
-            <p class="mt-4 text-xs text-soft">
+            <p data-demo-ocultar="residencias-aviso-token" class="mt-4 text-xs text-soft">
                 Enquanto o sensor não enviar o token, o InoGas liga as leituras ao único sensor ativo cadastrado.
                 Com mais de um sensor ativo, cada um precisa enviar o seu token.
             </p>
-
-            @if (count($arvore) > 0)
-                <form id="form-sensor" class="mt-6 grid gap-4 border-t border-line pt-6 md:grid-cols-3">
-                    <div>
-                        <label for="sensor-nome" class="mb-1.5 block text-sm font-medium">Nome do sensor</label>
-                        <input id="sensor-nome" type="text" required autocomplete="off" placeholder="Ex.: Sensor da cozinha" class="{{ $classeCampo }}">
-                    </div>
-                    <div>
-                        <label for="sensor-local" class="mb-1.5 block text-sm font-medium">Local</label>
-                        <select id="sensor-local" class="{{ $classeCampo }}">
-                            @foreach ($infoLocais as $info)
-                                <option value="{{ $info['id'] }}">{{ $info['caminho'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="sensor-calibracao" class="mb-1.5 block text-sm font-medium">Última calibração (opcional)</label>
-                        <input id="sensor-calibracao" type="date" max="{{ now()->format('Y-m-d') }}" class="{{ $classeCampo }}">
-                    </div>
-                    <div class="md:col-span-3">
-                        <button type="submit" class="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand/90">
-                            Cadastrar sensor
-                        </button>
-                        <p id="msg-sensor" role="status" hidden class="mt-3 text-sm"></p>
-                    </div>
-                </form>
-            @endif
         </x-cartao>
 
         <!-- Modo de teste -->
-        <x-cartao rotulo="Modo de teste" titulo="Testar o registro de alertas">
+        <x-cartao data-demo-ocultar="residencias-modo-teste" rotulo="Modo de teste" titulo="Testar o registro de alertas">
             <p class="-mt-2 text-sm text-soft">
                 Grava um alerta de teste no Histórico, marcado como Teste. Nenhum aviso real é enviado a ninguém.
             </p>
@@ -234,7 +252,7 @@
         </x-cartao>
 
         <!-- Planta de exemplo -->
-        <x-cartao rotulo="Planta · exemplo" titulo="Onde está o sensor">
+        <x-cartao data-demo-ocultar="residencias-card-planta" rotulo="Planta · exemplo" titulo="Onde está o sensor">
             <x-pendente recurso="planta" class="mb-4">
                 A planta é só um desenho de exemplo. A planta de verdade, desenhada por você, ainda não existe.
             </x-pendente>
@@ -293,6 +311,23 @@
                 return { ok: false, status: 0, corpo: { erro: 'Sem conexão com o servidor. Tente de novo.' } };
             }
         }
+
+        function configurarAlternanciaFormulario(botaoId, formularioId, campoInicialId, rotuloFechado) {
+            const botao = $(botaoId);
+            const formulario = $(formularioId);
+            if (!botao || !formulario) return;
+
+            botao.addEventListener('click', () => {
+                const abrir = formulario.hidden;
+                formulario.hidden = !abrir;
+                botao.setAttribute('aria-expanded', String(abrir));
+                botao.textContent = abrir ? 'Cancelar' : rotuloFechado;
+                if (abrir) $(campoInicialId).focus();
+            });
+        }
+
+        configurarAlternanciaFormulario('btn-toggle-form-local', 'form-local', 'local-nome', 'Adicionar local');
+        configurarAlternanciaFormulario('btn-toggle-form-sensor', 'form-sensor', 'sensor-nome', 'Adicionar sensor');
 
         // ---------- Locais ----------
         function atualizarOpcoesDePai() {

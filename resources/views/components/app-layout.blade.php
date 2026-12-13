@@ -8,7 +8,7 @@
     $monitoramento = [
         ['id' => 'painel', 'rotulo' => 'Painel', 'rota' => 'painel', 'icone' => 'painel'],
         ['id' => 'historico', 'rotulo' => 'Histórico', 'rota' => 'historico', 'icone' => 'historico'],
-        ['id' => 'alertas', 'rotulo' => 'Alertas', 'rota' => 'alertas', 'icone' => 'sino'],
+        ['id' => 'notificacoes', 'rotulo' => 'Notificações', 'rota' => 'notificacoes', 'icone' => 'sino'],
     ];
     $gestao = [
         ['id' => 'residencias', 'rotulo' => 'Minhas casas e sensores', 'rota' => 'residencias', 'icone' => 'casa'],
@@ -64,7 +64,7 @@
                 <p class="px-3 pb-1 text-xs font-medium tracking-wide text-soft/80 uppercase">Monitoramento</p>
                 <ul class="space-y-1">
                     @foreach ($monitoramento as $item)
-                        <li>
+                        <li @if ($item['id'] === 'notificacoes') data-demo-ocultar="botao-notificacoes" @endif>
                             <a href="{{ $url($item['rota']) }}"
                                @if ($ativo === $item['id']) aria-current="page" @endif
                                class="flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors {{ $classeLink($ativo === $item['id']) }}">
@@ -135,13 +135,17 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="text-sm text-soft hover:text-ink">Sair</button>
+                    <button type="submit"
+                            class="flex items-center justify-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-medium text-soft transition-colors hover:border-risk/40 hover:text-ink">
+                        <x-icone nome="sair" class="size-4" /> Sair
+                    </button>
                 </form>
             </div>
 
-            <nav class="grid grid-cols-4 gap-1 px-2 pb-2" aria-label="Principal">
+            <nav class="grid grid-cols-3 gap-1 px-2 pb-2" aria-label="Principal">
                 @foreach ($monitoramento as $item)
-                    <a href="{{ $url($item['rota']) }}"
+                    <a @if ($item['id'] === 'notificacoes') data-demo-ocultar="botao-notificacoes" @endif
+                       href="{{ $url($item['rota']) }}"
                        @if ($ativo === $item['id']) aria-current="page" @endif
                        class="flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-xs font-medium {{ $classeLink($ativo === $item['id']) }}">
                         <x-icone :nome="$item['icone']" class="size-[18px]" />
@@ -178,7 +182,7 @@
             <p class="text-sm text-soft">InoGas <span aria-hidden="true">/</span> <span class="text-ink">{{ $titulo }}</span></p>
 
             @if ($ehResponsavel)
-                <button type="button" data-preview-btn aria-pressed="false"
+                <button type="button" data-preview-btn data-demo-ocultar="botao-ver-como-morador" aria-pressed="false"
                         title="Mostra as telas como um morador as vê. Não muda nada na conta."
                         class="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-soft transition-colors hover:text-ink aria-pressed:border-brand/40 aria-pressed:bg-brand/10 aria-pressed:text-brand">
                     <span data-so="responsavel">Ver como morador</span>

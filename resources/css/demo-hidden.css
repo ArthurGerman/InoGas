@@ -1,0 +1,65 @@
+/* Elementos ocultados temporariamente para demonstrações.
+   Adicione as regras aqui; remova-as para reexibir os elementos. */
+
+/* Tela 2: aviso sobre contas de moradores. */
+[data-demo-ocultar='cadastro-aviso-contas-moradores'] {
+    display: none !important;
+}
+
+/* Oculta o atalho para a página de notificações ainda não implementada. */
+[data-demo-ocultar='botao-notificacoes'] {
+    display: none !important;
+}
+
+/* Botão de pré-visualização do morador, compartilhado pelas telas internas. */
+[data-demo-ocultar='botao-ver-como-morador'] {
+    display: none !important;
+}
+
+/* Tela 3: explicação abaixo do botão de avisos sonoros. */
+[data-demo-ocultar='painel-explicacao-avisos-sonoros'] {
+    display: none !important;
+}
+
+/* Tela 3: espaço reservado para o mascote ainda não implementado. */
+[data-demo-ocultar='painel-espaco-mascote'] {
+    display: none !important;
+}
+
+/* Tela 3: título do sinal bruto, mantendo o cartão e a leitura visíveis. */
+[data-demo-ocultar-titulo='painel-sinal-bruto'] > h2 {
+    display: none !important;
+}
+
+/* Tela 3: textos de apoio da leitura, conexão e estado dos alertas. */
+[data-demo-ocultar='painel-descricao-desenho'],
+[data-demo-ocultar='painel-aviso-sem-sinal'],
+[data-demo-ocultar='painel-aviso-alertas-ajuste'] {
+    display: none !important;
+}
+
+/* Tela 4: notas de sinal bruto, mantendo o título e os dados do histórico. */
+[data-demo-ocultar='historico-legenda-sinal-bruto'],
+[data-demo-ocultar='historico-sinal-bruto'] {
+    display: none !important;
+}
+
+/* Tela 6: planta ilustrativa ainda não implementada. */
+[data-demo-ocultar='residencias-card-planta'] {
+    display: none !important;
+}
+
+/* Tela 6: modo de teste ainda não é necessário na apresentação. */
+[data-demo-ocultar='residencias-modo-teste'] {
+    display: none !important;
+}
+
+/* Tela 6: aviso sobre a associação de leituras por token. */
+[data-demo-ocultar='residencias-aviso-token'] {
+    display: none !important;
+}
+
+/* Tela 7: ajustes de avisos ainda não necessários na demonstração. */
+[data-demo-ocultar='configuracoes-card-avisos'] {
+    display: none !important;
+}

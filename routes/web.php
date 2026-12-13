@@ -70,18 +70,19 @@ Route::get('/painel', function () {
 
 })->name('painel');
 
-// ---- Colar no FINAL de routes/web.php (não apague nem altere as rotas existentes) ----
-
-// Tela de alertas (exemplos visuais, sem back por enquanto)
-Route::get('/alertas', function () {
+// Tela de notificações (exemplos visuais, sem back por enquanto)
+Route::get('/notificacoes', function () {
 
     if (!session()->has('usuario_id')) {
         return redirect('/login');
     }
 
-    return view('alertas');
+    return view('notificacoes');
 
-})->name('alertas');
+})->name('notificacoes');
+
+Route::redirect('/alertas', '/notificacoes')
+    ->middleware(\App\Http\Middleware\ExigeLogin::class);
 
 
 // Tela de residências e sensores (exemplos visuais, sem back por enquanto)
