@@ -128,6 +128,7 @@ docker compose ps back
 
 # 2) Todas as réplicas do back
 docker compose stop back        # restaurar: docker compose start back
+docker compose logs --tail 20 mqtt-consumer   # mostra as leituras rejeitadas (status 502)
 
 # 3) Frontend (Nginx)
 docker compose stop front       # restaurar: docker compose start front
@@ -148,10 +149,10 @@ Observação: um container parado com `docker stop` ou `docker compose stop` nã
 
 | Componente que cai | O usuário percebe? | Como o sistema reage | Dados perdidos | Como demonstramos |
 |---|---|---|---|---|
-| Uma réplica do `back` | Não. O painel segue recebendo dados. | O Nginx envia as requisições para a outra réplica. O Docker reinicia a que caiu, e ela volta `healthy` em segundos. | Nenhum (o estado fica no MySQL). No máximo uma requisição em andamento naquele instante pode falhar. | `kill -9` no processo de uma réplica, com o painel aberto |
-| Todas as réplicas do `back` | Sim. Aparece a página "Sistema temporariamente indisponível". | O `front` continua no ar e responde com a página amigável. As réplicas só voltam com `start` (parada manual). | Nenhum dado gravado. As leituras que chegam nesse intervalo são rejeitadas (502) e perdidas. | `docker compose stop back` e depois `start back` |
+| Uma réplica do `back` | Não. O painel segue recebendo dados. | O Nginx envia as requisições para a outra réplica. O Docker reinicia a que caiu, e ela volta `healthy` em segundos. | Nenhum (o estado fica no MySQL). No máximo uma requisição em andamento naquele instante pode falhar. | `kill -9` no processo de uma réplica, com o painel aberto; `docker compose logs back` mostra as duas réplicas atendendo |
+| Todas as réplicas do `back` | Sim. Aparece a página "Sistema temporariamente indisponível". | O `front` continua no ar e responde com a página amigável. As réplicas só voltam com `start` (parada manual). | Nenhum dado gravado. As leituras que chegam nesse intervalo são rejeitadas com 502 (confirmado no log do `mqtt-consumer`) e perdidas. | `docker compose stop back`, `docker compose logs --tail 20 mqtt-consumer` e depois `start back` |
 | `front` (Nginx) | Sim. O site sai do ar (conexão recusada em `localhost:8080`). | Ponto único de falha, declarado como limitação. `back`, `db` e `mosquitto` seguem saudáveis, e o alarme local da ESP32 continua. | Nenhum dado gravado. As leituras do intervalo são perdidas, porque o consumer entra pelo Nginx. | `docker compose stop front` e depois `start front` |
-| `db` (MySQL) | Sim. O painel mostra "500 Server Error". | `back` e `front` seguem `healthy` (o `/up` não consulta o banco), mas toda página falha, porque sessão e cache também estão no MySQL. Ao religar, o PHP reconecta a cada requisição. | Nenhum dado já gravado (volume `dbdata`). As leituras do intervalo são perdidas. | `docker compose stop db`, religar e mostrar o histórico intacto |
+| `db` (MySQL) | Sim. O painel mostra "500 Server Error". | `back` e `front` seguem `healthy` (o `/up` não consulta o banco), mas toda página falha, porque sessão e cache também estão no MySQL. Ao religar, o banco volta `healthy` e o painel volta a receber leituras, sem reiniciar as demais peças. | Nenhum dado já gravado (volume `dbdata`; o Histórico segue com os alertas anteriores). As leituras do intervalo são perdidas. | `docker compose stop db`, depois `docker compose start db` e conferir o painel e o Histórico |
 | `mosquitto` | Parcialmente. O site segue no ar e o painel mostra "Sem sinal". | O `mqtt-consumer` tenta reconectar a cada 5 s. A ESP32 também reconecta e mantém o alarme local (LEDs e buzzer). | As leituras do intervalo (QoS 0, sem fila). O histórico anterior fica intacto. | `docker compose stop mosquitto` e depois `start mosquitto` |
 | `mqtt-consumer` | Praticamente não. O painel segue recebendo dados. | O Docker reinicia o container, e ele assina o tópico de novo. | Só as leituras dos poucos segundos de reinício. | `kill -9` no processo do consumer |
 
@@ -173,10 +174,11 @@ O `back` é o único replicado porque não guarda estado: sessão, cache e dados
 Capturas de tela de cada teste, em `docs/evidencias/`:
 
 - Estado inicial: [`docker-compose-ps.png`](docs/evidencias/docker-compose-ps.png)
+- Balanceamento (logs das duas réplicas do `back`): [`inogas-balanceamento-carga.png`](docs/evidencias/inogas-balanceamento-carga.png)
 - Uma réplica do `back`: [`falha-inogas-back-1.png`](docs/evidencias/falha-inogas-back-1.png) e [`falha-inogas-back-2.png`](docs/evidencias/falha-inogas-back-2.png)
-- Todas as réplicas: [`falha-inogas-back-1e2.png`](docs/evidencias/falha-inogas-back-1e2.png)
+- Todas as réplicas: [`falha-inogas-back-1e2.png`](docs/evidencias/falha-inogas-back-1e2.png) e o log do consumer com as leituras rejeitadas (502): [`logs-consumer.png`](docs/evidencias/logs-consumer.png)
 - `front`: [`falha-inogas-front.png`](docs/evidencias/falha-inogas-front.png)
-- `db`: [`falha-inogas-db-1.png`](docs/evidencias/falha-inogas-db-1.png)
+- `db`: [`falha-inogas-db-1.png`](docs/evidencias/falha-inogas-db-1.png) (erro 500 com o banco parado), [`falha-inogas-banco.png`](docs/evidencias/falha-inogas-banco.png) (banco religado e painel recuperado) e [`falha-inogas-banco-2.png`](docs/evidencias/falha-inogas-banco-2.png) (Histórico com os alertas anteriores intactos)
 - `mosquitto`: [`falha-inogas-mosquitto-1.png`](docs/evidencias/falha-inogas-mosquitto-1.png)
 - `mqtt-consumer`: [`falha-inogas-mqtt-1.png`](docs/evidencias/falha-inogas-mqtt-1.png)
 
