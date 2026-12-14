@@ -64,18 +64,23 @@ A caixa que abriga a placa foi modelada no Tinkercad: https://www.tinkercad.com/
 
 ## Como executar
 
-1. Crie o arquivo de configuração:
+1. Clone o projeto:
+   ```bash
+   git clone https://github.com/ArthurGerman/InoGas
+   cd InoGas/
+   ```
+2. Crie o arquivo de configuração:
    ```bash
    cp .env.example .env
    sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
    ```
    Abra o `.env` e troque as senhas `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `MQTT_PASSWORD` e `MQTT_SENSOR_PASSWORD`.
-2. Suba tudo com um comando (a primeira vez baixa imagens e compila os assets, e demora alguns minutos):
+3. Suba tudo com um comando (a primeira vez baixa imagens e compila os assets, e demora alguns minutos):
    ```bash
    docker compose up -d --build
    ```
-3. Acesse http://localhost:8080 e crie a conta de responsável pela tela de cadastro.
-4. Confira os containers:
+4. Acesse http://localhost:8080 e crie a conta de responsável pela tela de cadastro.
+5. Confira os containers:
    ```bash
    docker compose ps
    ```
